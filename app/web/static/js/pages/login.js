@@ -6,19 +6,21 @@
   'use strict';
   const App = window.App;
 
-  // 演示账号：点一下自动填用户名和 SPD 模式。密码仍需手输（不把密码写进前端）。
+  // 演示账号：点一下自动填用户名、密码和 SPD 模式。
+  // ★ 把密码写进前端只因为这个项目是本机演示用，账号是公开的测试号。
+  //   真实系统绝不能这么做——真实系统里密码只在服务端校验，前端永远拿不到。
   const DEMO = [
-    { u: 'spd_admin', label: 'SPD 管理员', role: 'admin' },
-    { u: 'spd_operator', label: 'SPD 操作员', role: 'operator' },
-    { u: 'hospital_demo', label: '医院', role: '' },
-    { u: 'vendor_demo', label: '厂商', role: '' },
-    { u: 'merchant_demo', label: '商家', role: '' },
+    { u: 'spd_admin', label: 'SPD 管理员', role: 'admin', p: 'IvDref@2026' },
+    { u: 'spd_operator', label: 'SPD 操作员', role: 'operator', p: 'IvDref@2026' },
+    { u: 'hospital_demo', label: '医院', role: '', p: 'IvDref@2026' },
+    { u: 'vendor_demo', label: '厂商', role: '', p: 'IvDref@2026' },
+    { u: 'merchant_demo', label: '商家', role: '', p: 'IvDref@2026' },
   ];
 
   App.renderLogin = function (root) {
     const errBox = App.h('div', { class: 'form-error', style: { display: 'none' } });
     const username = App.h('input', { class: 'input', placeholder: '例如 spd_admin', autocomplete: 'username' });
-    const password = App.h('input', { class: 'input', type: 'password', placeholder: '测试密码见 README', autocomplete: 'current-password' });
+    const password = App.h('input', { class: 'input', type: 'password', placeholder: '点下方快捷按钮可自动填入', autocomplete: 'current-password' });
     const roleSel = App.h('select', { class: 'select' },
       App.h('option', { value: '' }, '不指定（非 SPD 账号）'),
       App.h('option', { value: 'operator' }, 'SPD 操作员模式'),
@@ -70,8 +72,8 @@
           class: 'chip',
           onclick: () => {
             username.value = d.u;
+            password.value = d.p;
             roleSel.value = d.role;
-            password.focus();
           },
         }, d.label)
       )
@@ -90,7 +92,7 @@
       ),
       submit,
       App.h('div', { class: 'demo-accounts' },
-        App.h('div', { class: 'demo-label' }, '演示账号（点击填入用户名，密码见 README.md）'),
+        App.h('div', { class: 'demo-label' }, '演示账号（点一下自动填入用户名、密码和模式，再点登录）'),
         chips
       )
     );

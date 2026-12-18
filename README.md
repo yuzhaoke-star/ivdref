@@ -94,7 +94,9 @@ python -m uvicorn app.main:app --reload
 | `vendor_demo` | 厂商（建商品、传资质、建供应关联） | 不指定 |
 | `merchant_demo` | 商家（维护自己的凭证） | 不指定 |
 
-登录页底部有这五个账号的快捷按钮，点一下自动填用户名和模式；密码统一见 `seed.py` 的输出。
+登录页底部有这五个账号的快捷按钮，点一下自动填好**用户名、密码和模式**，直接点登录即可；
+统一测试密码是 `IvDref@2026`（定义在 `seed.py` 的 `DEV_PASSWORD`，只用于本地演示）。
+> 前端能看到密码，是因为演示账号本来就是公开的；真实系统里密码只在服务端校验，前端拿不到。
 
 ## 每次开机后，怎么打开页面
 
@@ -103,23 +105,45 @@ python -m uvicorn app.main:app --reload
 
 打开前需要两个东西活着：**数据库容器** 和 **API 服务**。
 
+### 方式一（推荐）：双击 `start_dev.bat`
+
+双击 `start_dev.bat`，它会自动依次完成：
+
+1. 检查 Docker 引擎；没启动就尝试打开 Docker Desktop，并等它就绪（最多约 3 分钟）
+2. `docker compose up -d` 启动 PostgreSQL 容器，并等到容器状态变为 healthy
+3. 启动 API 服务（`--reload`，改代码自动重启），4 秒后自动打开浏览器
+
+**窗口要保持开着**：关掉这个黑窗口（或按 Ctrl+C）= API 服务停止，页面就打不开了。
+数据库容器是后台服务，窗口关了它仍在跑（数据在硬盘里，不会丢）。
+
+### 方式二：手动三条命令
+
 ```bash
-# 第 1 步：确认 Docker Desktop 已启动（任务栏鲸鱼图标稳定），然后起数据库
+# 第 1 步：先双击 Docker Desktop 图标，等鲸鱼图标稳定（引擎就绪）
+# 第 2 步：起数据库
 docker compose up -d
 
-# 第 2 步：起 API 服务（--reload 让你改代码后自动重启）
+# 第 3 步：起 API 服务（--reload 让你改代码后自动重启）
 python -m uvicorn app.main:app --reload
 ```
 
-或者**直接双击 `start_dev.bat`**，它把上面两步都做了。
+### 关机前
 
-判断是否成功：浏览器打开 http://127.0.0.1:8000/health ，
-看到 `{"status":"ok"}` 就说明服务活着，再去 /docs。
+- 停 API：在那个终端窗口按 Ctrl+C，或直接关掉窗口
+- 停数据库：`docker compose stop`（正常退出，数据都存在数据卷 `ivdref_pgdata` 里）
+
+### 判断是否成功
+
+浏览器打开 http://127.0.0.1:8000/health ，
+看到 `{"status":"ok"}` 就说明服务活着，再打开 http://127.0.0.1:8000/ 。
 
 常见情况：
 - 页面打不开 → 服务没起，或者被关掉了（终端窗口被关 = 服务停了）
 - 提示连接数据库失败 → Docker Desktop 没启动，或容器没起来（`docker ps` 看一眼）
-- 改了代码没生效 → 确认启动时带了 `--reload`
+- 改了代码没生效 → 确认启动时带了 `--reload`，浏览器用 Ctrl+F5 强刷
+- Docker Desktop 弹窗报 `rename ...\.docker\daemon.json: Access is denied`
+  → 说明有旧的 Docker 实例还在占着配置文件：在任务管理器里结束所有 Docker 相关进程（或退出托盘图标）后重新打开 Docker Desktop，**不要**同时在终端里执行 `docker desktop start`
+- 端口 8000 被占用 → 之前启动的服务没关干净，结束那个 python 进程，或重启电脑
 
 ### 跑通一遍业务闭环（部分发货场景）
 

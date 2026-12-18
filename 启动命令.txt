@@ -1,0 +1,13 @@
+需要启动的其实就是两个进程：数据库容器 + 后端服务。
+
+1、双击桌面 Docker Desktop 图标，等任务栏鲸鱼图标稳定；
+2、双击 start_dev.bat；如果不走脚本，就打开 Git Bash 敲两条：
+
+	bashcd /d/IVDREF
+	docker compose up -d                       # 起数据库（记账员上班）
+	python -m uvicorn app.main:app --reload    # 起后端（前台开门），这个窗口不能关
+
+
+3、浏览器打开 http://127.0.0.1:8000/，用快捷按钮一键登录。
+
+4、关机前（想关干净的话）：在那个终端窗口按 Ctrl+C 停后端；再敲 docker compose stop 让数据库正常退出（或者直接在窗口里关掉也行，数据在硬盘上；但建议正常停）
