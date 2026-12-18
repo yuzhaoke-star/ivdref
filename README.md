@@ -20,6 +20,27 @@
 | Q6 | 缺货需求无法在系统内传递 | 需求单可转采购单 |
 | Q7 | API Key 明文硬编码；敏感资料外发无审批 | 密钥走环境变量；外发必须审批并留痕 |
 
+## 界面预览
+
+> 截图取自 `seed.py` 灌入的演示数据，本机运行 `http://127.0.0.1:8000/` 的实际界面。
+> 前端是原生 HTML + CSS + JavaScript（无框架、无构建步骤），左侧深色导航栏 + 右侧内容区，菜单与按钮按登录角色动态渲染。
+
+| 登录页 | 工作台 |
+|:---:|:---:|
+| <img src="docs/screenshots/01-login.png" width="420"> | <img src="docs/screenshots/02-admin-dashboard.png" width="420"> |
+
+| 库存与流水（数字全部来自库存引擎） | 销售关联（填倍数，售价自动算） |
+|:---:|:---:|
+| <img src="docs/screenshots/03-admin-stock.png" width="420"> | <img src="docs/screenshots/04-admin-sales-relation.png" width="420"> |
+
+| 发票口径（SPD 管理员统一维护） | 订单（SPD 操作员） |
+|:---:|:---:|
+| <img src="docs/screenshots/05-admin-invoice.png" width="420"> | <img src="docs/screenshots/06-operator-orders.png" width="420"> |
+
+| 医院视角：下单与跟单 | 厂商视角：供应关联 |
+|:---:|:---:|
+| <img src="docs/screenshots/07-hospital-orders.png" width="420"> | <img src="docs/screenshots/08-vendor-supply-relation.png" width="420"> |
+
 ## 技术栈
 
 - **FastAPI** — Web 框架
