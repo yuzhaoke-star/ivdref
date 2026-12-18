@@ -63,7 +63,7 @@ class TestQ3Regression:
     def test_available_is_two_not_zero(self, q3_ledger, q3_reservations):
         """可用库存应为 2，而不是原系统的 0。"""
         result = snapshot(q3_ledger, q3_reservations, 1001)
-        assert result.available == Decimal("2"), "原系统此处错误地显示 0"
+        assert result.available == Decimal("2"), "部分发货后可用库存应为 2，而不是 0"
 
     def test_can_still_sell_two(self, q3_ledger, q3_reservations):
         """实际还能卖 2 件——原系统会误判为缺货。"""
