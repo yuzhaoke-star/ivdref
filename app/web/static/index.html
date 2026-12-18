@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IVD 供应链管理台</title>
+  <meta name="description" content="体外诊断供应链管理参考实现：库存单一来源、货钱分离、逆向可追溯">
+  <!-- 内联图标：不额外发一个请求，也不会出现 favicon 404 -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M8 12l8-4 8 4v8l-8 4-8-4z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <!-- 整个应用都渲染在 #app 里：登录页或带侧栏的后台壳 -->
+  <div id="app"></div>
+
+  <!-- 提示气泡和弹窗的容器 -->
+  <div id="toast-root"></div>
+  <div id="modal-root"></div>
+
+  <!--
+    ★ 脚本顺序很重要：core.js 先加载（它创建 window.App），
+    然后是各个页面（它们往 App.pages 里注册自己），最后 app.js 启动。
+    浏览器按书写顺序执行，所以后面的文件能用前面的东西，反过来不行。
+  -->
+  <script src="/static/js/core.js"></script>
+  <script src="/static/js/pages/login.js"></script>
+  <script src="/static/js/pages/dashboard.js"></script>
+  <script src="/static/js/pages/stock.js"></script>
+  <script src="/static/js/pages/orders.js"></script>
+  <script src="/static/js/pages/catalog.js"></script>
+  <script src="/static/js/pages/onboarding.js"></script>
+  <script src="/static/js/pages/requisitions.js"></script>
+  <script src="/static/js/pages/reversal.js"></script>
+  <script src="/static/js/pages/finance.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

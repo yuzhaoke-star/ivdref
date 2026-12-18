@@ -1,0 +1,134 @@
+/* ============================================================
+   login.js —— 登录页
+   ============================================================ */
+
+(function () {
+  'use strict';
+  const App = window.App;
+
+  // 演示账号：点一下自动填用户名和 SPD 模式。密码仍需手输（不把密码写进前端）。
+  const DEMO = [
+    { u: 'spd_admin', label: 'SPD 管理员', role: 'admin' },
+    { u: 'spd_operator', label: 'SPD 操作员', role: 'operator' },
+    { u: 'hospital_demo', label: '医院', role: '' },
+    { u: 'vendor_demo', label: '厂商', role: '' },
+    { u: 'merchant_demo', label: '商家', role: '' },
+  ];
+
+  App.renderLogin = function (root) {
+    const errBox = App.h('div', { class: 'form-error', style: { display: 'none' } });
+    const username = App.h('input', { class: 'input', placeholder: '例如 spd_admin', autocomplete: 'username' });
+    const password = App.h('input', { class: 'input', type: 'password', placeholder: '测试密码见 README', autocomplete: 'current-password' });
+    const roleSel = App.h('select', { class: 'select' },
+      App.h('option', { value: '' }, '不指定（非 SPD 账号）'),
+      App.h('option', { value: 'operator' }, 'SPD 操作员模式'),
+      App.h('option', { value: 'admin' }, 'SPD 管理员模式')
+    );
+    const submit = App.h('button', { class: 'btn primary block' }, '登录');
+
+    async function doLogin() {
+      const body = {
+        username: username.value.trim(),
+        password: password.value,
+        role: roleSel.value,
+      };
+      if (!body.username || !body.password) {
+        errBox.textContent = '请输入用户名和密码';
+        errBox.style.display = 'block';
+        return;
+      }
+      errBox.style.display = 'none';
+      submit.disabled = true;
+      submit.textContent = '登录中…';
+      try {
+        const res = await App.post('/auth/login', body);
+        App.state.session = {
+          token: res.access_token,
+          role: res.role,
+          org_id: res.org_id,
+          username: body.username,
+        };
+        App.saveSession(App.state.session);
+        location.hash = '#/dashboard';
+        await App.boot();
+      } catch (e) {
+        errBox.textContent = e.message || '登录失败';
+        errBox.style.display = 'block';
+        submit.disabled = false;
+        submit.textContent = '登录';
+      }
+    }
+
+    submit.addEventListener('click', doLogin);
+    [username, password].forEach((el) =>
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); })
+    );
+
+    const chips = App.h('div', { class: 'demo-chips' },
+      DEMO.map((d) =>
+        App.h('span', {
+          class: 'chip',
+          onclick: () => {
+            username.value = d.u;
+            roleSel.value = d.role;
+            password.focus();
+          },
+        }, d.label)
+      )
+    );
+
+    const card = App.h('div', { class: 'login-card' },
+      App.h('h2', {}, '登录'),
+      App.h('div', { class: 'sub' }, '体外诊断供应链管理 · 参考实现'),
+      errBox,
+      App.h('div', { class: 'field' }, App.h('label', {}, '用户名'), username),
+      App.h('div', { class: 'field' }, App.h('label', {}, '密码'), password),
+      App.h('div', { class: 'field' },
+        App.h('label', {}, 'SPD 模式'),
+        roleSel,
+        App.h('div', { class: 'hint' }, 'SPD 账号必须指定模式；其他账号留"不指定"即可。权限由服务端判定。')
+      ),
+      submit,
+      App.h('div', { class: 'demo-accounts' },
+        App.h('div', { class: 'demo-label' }, '演示账号（点击填入用户名，密码见 README.md）'),
+        chips
+      )
+    );
+
+    const aside = App.h('div', { class: 'login-aside' },
+      App.h('div', {},
+        App.h('div', { class: 'brand', style: { padding: '0 0 28px' } },
+          App.h('div', { class: 'brand-mark', html: App.icon.box }),
+          App.h('div', {},
+            App.h('div', { class: 'brand-name' }, 'IVD 供应链'),
+            App.h('div', { class: 'brand-sub' }, '参考实现')
+          )
+        ),
+        App.h('h1', {}, '把"库存算错、钱货绑定、删单无法冲回"从设计上根治。'),
+        App.h('div', { class: 'lead' },
+          '这套系统是在分析了一个真实生产系统之后重建的参考实现：保留业务主干，' +
+          '把它暴露出的设计缺陷逐个从架构层面改掉。'
+        ),
+        App.h('div', { class: 'login-points' },
+          point('Q3', '库存口径单一来源', '所有库存数字只由一个引擎从流水累加得出，不存在第二个公式。'),
+          point('Q4', '货和钱彻底分离', '履约轴与资金轴各自独立流转，发货不会自动等于已收款。'),
+          point('Q8', '逆向是一等公民', '库存只能被追加的反向流水抵消，历史流水永不修改。'),
+          point('Q2', '交易主体锁定', '订单由谁供货在下单时定死，不会因为"谁有货"被悄悄换掉。')
+        )
+      ),
+      App.h('div', { class: 'login-foot' }, '本地开发环境 · 仅供演示与学习')
+    );
+
+    function point(code, title, desc) {
+      return App.h('div', { class: 'login-point' },
+        App.h('div', { class: 'dot' }, code.replace('Q', '')),
+        App.h('div', {},
+          App.h('div', { class: 'p-title' }, title),
+          App.h('div', { class: 'p-desc' }, desc)
+        )
+      );
+    }
+
+    App.fill(root, App.h('div', { class: 'login-page' }, aside, App.h('div', { class: 'login-main' }, card)));
+  };
+})();
