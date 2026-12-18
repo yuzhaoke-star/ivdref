@@ -3,7 +3,7 @@
 
 为什么需要这个模块？
 --------------------
-被分析的原系统有一个已证实的缺陷（Q3）：部分发货后，库存汇总页把"待出库"
+一个常见缺陷（Q3）：部分发货后，库存汇总页把"待出库"
 按订单原始数量计算，没有扣掉已发货数量。结果是：实际还能卖 2 件，页面显示 0。
 
 根因不是某一行 SQL 写错，而是**同一个指标在 4 处 SQL 里各算各的**。
@@ -70,7 +70,7 @@ class Reservation:
     """一条销售订单行对库存的占用。
 
     注意这里同时有 quantity（订单数量）和 shipped_quantity（已发货数量）。
-    原系统的 bug 就是只用了 quantity，漏减 shipped_quantity。
+    常见的 bug 就是只用了 quantity，漏减 shipped_quantity。
     """
 
     sku_id: int
@@ -105,7 +105,7 @@ def on_hand_from_ledger(entries: list[LedgerEntry], sku_id: int) -> Decimal:
 def reserved_from_orders(reservations: list[Reservation], sku_id: int) -> Decimal:
     """待出库占用：有效订单数量 - 已发货数量。
 
-    这就是原系统漏掉的那个减法。公式只在这里出现一次。
+    这就是容易漏掉的那个减法。公式只在这里出现一次。
     """
     total = Decimal("0")
     for r in reservations:

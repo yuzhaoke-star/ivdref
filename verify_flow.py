@@ -204,7 +204,7 @@ def main() -> None:
     s = show_stock(op_token, "发货后")
     check(
         num(s["on_hand"]) == 4 and num(s["reserved"]) == 2 and num(s["available"]) == 2,
-        "发货后：在库 4、占用 2、可用 2（原系统在这里会算成 0）",
+        "发货后：在库 4、占用 2、可用 2（错误的算法会算成 0）",
     )
 
     print("\n" + "=" * 66)

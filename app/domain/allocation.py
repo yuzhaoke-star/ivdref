@@ -3,7 +3,7 @@
 
 为什么需要这个模块？
 --------------------
-被分析的原系统（Q2）自动选择"可用库存最多"的 SPD 供货，库存相同选账号 ID 小的，
+有的实现（Q2）会自动选择"可用库存最多"的 SPD 供货，库存相同选账号 ID 小的，
 **并不优先选建立销售定价关系的那一方**。
 
 风险在于：系统选的供货方可能和合同上的交易主体不一致——这在财务和合规上都是硬伤。
@@ -52,7 +52,7 @@ def allocate(
     if required <= 0:
         raise AllocationError("需求数量必须大于 0")
 
-    # 只保留锁定主体的仓库——这是与原系统最本质的差异
+    # 只保留锁定主体的仓库——这是本设计最关键的一条
     candidates = [s for s in stocks if s.owner_org_id == locked_org_id]
     if not candidates:
         raise AllocationError(f"交易主体 {locked_org_id} 没有可用仓库")

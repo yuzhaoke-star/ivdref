@@ -13,10 +13,10 @@
 
 注意：--reset 会删除数据库里所有业务数据。生产环境绝对不能这么跑。
 
-造出来的数据刻意复刻了原系统 Q3 缺陷的真实场景：
+造出来的数据刻意还原了 Q3 的典型场景：
     供应订单 6 件（待入库）→ 销售订单 4 件（待发货）
 你入库 6 件、发货 2 件之后，本系统算出的可用库存是 2，
-而原系统会算成 0（它漏减了已发货量）。这个对比就是项目的核心卖点。
+而漏减已发货量的错误算法会算成 0。这个对比就是项目的核心卖点。
 """
 
 import sys
@@ -123,7 +123,7 @@ def seed(db: Session, *, quiet: bool = False) -> None:
     db.flush()  # flush 把对象写进事务并拿到自增 id，但还不提交
 
     # ---------- 2. 用户：每个组织一个账号 ----------
-    # 密码一律存哈希，不存明文（对应原系统"明文存储"缺陷的修复）
+    # 密码一律存哈希，不存明文（修复"明文存储"这个常见问题）
     pwd = hash_password(DEV_PASSWORD)
     users = {
         "vendor": User(username="vendor_demo", password_hash=pwd, org_id=vendor.id),
@@ -294,7 +294,7 @@ def seed(db: Session, *, quiet: bool = False) -> None:
     print("\n此时库存为 0（还没有任何流水）。去 /docs 里：")
     print("  1) 用 spd_operator 登录")
     print("  2) 调 /api/supply/receive 入库 6 件 → 库存变 6，可用 2（4 件被销售订单占用）")
-    print("  3) 调 /api/sales/ship 发货 2 件      → 在库 4，可用 2（原系统这里会算成 0）")
+    print("  3) 调 /api/sales/ship 发货 2 件      → 在库 4，可用 2（错误的算法会算成 0）")
 
 
 def main() -> None:

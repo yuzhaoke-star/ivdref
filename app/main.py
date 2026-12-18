@@ -37,7 +37,7 @@ app = FastAPI(
     title="IVD Reference Implementation",
     description=(
         "体外诊断供应链管理参考实现。\n\n"
-        "设计目标：根治被分析系统中的 8 个缺陷——\n"
+        "设计目标：规避 IVD 供应链系统里的 8 类常见设计问题——\n"
         "- 库存口径单一来源（Q3）\n"
         "- 资金与履约状态分离（Q4）\n"
         "- 逆向流程一等公民（Q8）\n"

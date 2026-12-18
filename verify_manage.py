@@ -104,7 +104,7 @@ def main() -> int:
     check(True, "SPD 管理员 / 操作员 / 厂商 登录成功")
 
     # ── 1. 开户 ──
-    print("\n【1】开户（对应原系统 Q5：商家没有开户入口）")
+    print("\n【1】开户（对应 Q5：商家没有开户入口）")
     merchant_username = f"m_{suffix}"
     hospital_username = f"h_{suffix}"
 
@@ -140,7 +140,7 @@ def main() -> int:
     check(s == 403, f"操作员越权开户被拒 → HTTP {s}（期望 403）")
 
     # ── 2. 医院归属 ──
-    print("\n【2】医院归属 SPD（对应原系统 Q1：归属靠人工改库）")
+    print("\n【2】医院归属 SPD（对应 Q1：归属靠人工改库）")
     hospital2 = login(hospital_username)
 
     s, binding = call(
@@ -309,7 +309,7 @@ def main() -> int:
     )
 
     # ── 7. 缺货需求单 → 转采购 ──
-    print("\n【7】缺货需求单转采购（对应原系统 Q6：缺货信息断链）")
+    print("\n【7】缺货需求单转采购（对应 Q6：缺货信息断链）")
     s, req = call(
         "POST",
         "/api/requisitions",
@@ -367,7 +367,7 @@ def main() -> int:
     check(s == 200, f"管理员建仓库 → HTTP {s}")
 
     # ── 9. 取消订单释放占用 ──
-    print("\n【9】取消订单（对应原系统 Q8：删单不能冲库存）")
+    print("\n【9】取消订单（对应 Q8：删单不能冲库存）")
     s, cancelled = call(
         "POST",
         f"/api/sales-orders/{sales_order_id}/cancel",

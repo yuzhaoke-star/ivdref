@@ -37,14 +37,14 @@ class TestPermissionMatrix:
         assert can(Role.HOSPITAL, Resource.CATALOG, Action.CREATE) is False
 
     def test_spd_admin_cannot_place_supply_order(self):
-        """SPD 管理员模式只能审核，不能下单——这是原系统的核心权限设计。"""
+        """SPD 管理员模式只能审核，不能下单——这是权限矩阵的核心约束。"""
         assert can(Role.SPD_ADMIN, Resource.SUPPLY_ORDER, Action.PLACE_ORDER) is False
 
     def test_spd_operator_can_place_supply_order(self):
         assert can(Role.SPD_OPERATOR, Resource.SUPPLY_ORDER, Action.PLACE_ORDER) is True
 
     def test_hospital_cannot_ship(self):
-        """医院不能发货——原系统实测也是这个结论。"""
+        """医院不能发货——发货权在 SPD 手里。"""
         assert can(Role.HOSPITAL, Resource.SALES_ORDER, Action.SHIP) is False
 
     def test_merchant_only_sees_credential(self):
@@ -75,7 +75,7 @@ class TestDataScope:
 
 
 class TestAllocation:
-    """交易主体锁定 —— 针对原系统 Q2 缺陷。"""
+    """交易主体锁定 —— 对应 Q2。"""
 
     def test_only_locked_org_warehouses_used(self):
         """即使别的组织库存更多，也不允许跨主体供货。"""

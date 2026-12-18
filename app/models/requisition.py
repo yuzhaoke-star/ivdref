@@ -1,8 +1,8 @@
 """
 缺货需求单模型 —— 把"缺货"变成一张能被处理的单据。
 
-对应原系统的 Q6 缺陷：
-    原系统里医院下单时如果没货，订单就卡在那儿，没有任何机制把"缺多少"
+对应 Q6（缺货信息断链）：
+    医院下单时如果没货，订单常常就卡在那儿，没有任何机制把"缺多少"
     传递给采购环节。缺货信息断链，只能靠人打电话催。
 
 本模块的做法：缺货需求单（Requisition）是一等单据。
@@ -53,7 +53,7 @@ class Requisition(Base, TimestampMixin):
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
 
     # ★ 需求→采购的链条：转成采购后，这里记下供应订单 id。
-    # 原系统缺的就是这个字段——需求和采购之间没有任何关联。
+    # 缺了这个字段，需求和采购之间就没有任何关联。
     converted_supply_order_id: Mapped[int | None] = mapped_column(
         ForeignKey("supply_orders.id"), nullable=True
     )

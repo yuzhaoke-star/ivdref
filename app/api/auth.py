@@ -37,7 +37,7 @@ def login(req: LoginRequest, db: Session = Depends(get_db)) -> LoginResponse:
     """登录，签发 JWT。
 
     SPD 有两种模式（操作员/管理员），登录时必须明确指定 role——
-    这样权限边界由服务端决定，而不是像原系统那样靠"勾选+第二套密码"。
+    这样权限边界由服务端决定，而不是像一些旧实现那样靠"勾选+第二套密码"。
     """
     user = db.scalar(select(User).where(User.username == req.username))
     if user is None or not verify_password(req.password, user.password_hash):

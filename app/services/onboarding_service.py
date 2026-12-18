@@ -23,7 +23,7 @@ from app.infra.security import hash_password
 from app.models.identity import Organization, User
 from app.models.onboarding import BindingStatus, HospitalBinding
 
-# 密码最短长度。这是原系统"明文存密码"之外另一个问题：弱密码。
+# 密码最短长度。除了"明文存密码"，弱密码是另一个常见问题。
 MIN_PASSWORD_LEN = 8
 
 
@@ -78,7 +78,7 @@ def create_merchant_account(
 ) -> dict:
     """商家开户。
 
-    对应原系统 Q5 缺陷：原系统里商家**没有任何开户入口**，
+    对应 Q5：有的实现里商家**没有任何开户入口**，
     只能靠人工往数据库里插记录，而且密码是明文存的。
     """
     assert_can(actor.role, Resource.MERCHANT_ACCOUNT, Action.CREATE)
@@ -144,7 +144,7 @@ def apply_binding(
 ) -> HospitalBinding:
     """医院提交归属申请。
 
-    对应原系统 Q1 缺陷：原系统里医院归属是人工改数据库改出来的，没有流程。
+    对应 Q1：医院归属常常是人工改数据库改出来的，没有流程。
     这里医院自己提交申请，SPD 管理员审核，全程留痕。
     """
     assert_can(actor.role, Resource.BINDING, Action.CREATE)

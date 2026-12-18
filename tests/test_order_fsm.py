@@ -1,7 +1,7 @@
 """
 订单状态机测试 —— 核心是证明"发货不会自动标记已收款"。
 
-原系统 Q4 的问题：全部发完货的那一刻，系统把"已收款"和"已出库"一起写死，
+Q4 要防的问题：全部发完货的那一刻，系统把"已收款"和"已出库"一起写死，
 钱到账与否根本不参与判断。
 """
 
@@ -62,12 +62,12 @@ class TestShipmentCalculation:
 
 
 class TestPaymentIsIndependent:
-    """资金轴与履约轴彻底分离——这是与原系统最关键的差异。"""
+    """资金轴与履约轴彻底分离——这是本设计的关键。"""
 
     def test_full_shipment_does_not_touch_payment(self):
         """全部发货后，履约状态变了，但资金状态完全不受影响。
 
-        原系统在这里会把收款状态硬写成"已收款"。
+        常见实现在这里会把收款状态硬写成"已收款"。
         我们的设计里，发货函数压根不接收也不返回任何资金状态。
         """
         fulfillment = fulfillment_after_shipment(
@@ -99,7 +99,7 @@ class TestPaymentIsIndependent:
     def test_goods_shipped_but_unpaid_is_valid(self):
         """"已发货但未收款"是完全合法的状态组合——现实中有账期。
 
-        这个组合在原系统里根本不可能出现（发完货就自动已收款）。
+        这个组合在"发货即收款"的实现里根本不可能出现。
         """
         fulfillment = fulfillment_after_shipment(
             FulfillmentStatus.CONFIRMED, ordered=4, shipped=4

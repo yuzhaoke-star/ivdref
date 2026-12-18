@@ -1,7 +1,7 @@
 """
 目录模型：SKU、资质文件、商家凭证。
 
-对应原系统的 yiqi/shiji（仪器/试剂）、pinggu（资质）、merchant_credentials（凭证）。
+覆盖仪器/试剂（SKU）、资质文件（Qualification）、商家凭证（MerchantCredential）。
 """
 
 from datetime import date
@@ -22,7 +22,7 @@ class SkuType(str, Enum):
 class Sku(Base, TimestampMixin):
     """仪器/试剂条目。
 
-    原系统把它拆成 yiqi（仪器）和 shiji（试剂）两张结构几乎一样的表。
+    常见做法是把仪器和试剂拆成两张结构几乎一样的表（字段九成重复）。
     这里合并成一张 + sku_type 区分——少一套重复代码。
     """
 
@@ -51,7 +51,7 @@ class Qualification(Base, TimestampMixin):
     """资质文件：厂商给条目挂的注册证等。
 
     有期限，会过期——所以有 valid_from / valid_to 字段。
-    原系统里"临期"是 ≤30 天，这里保留同样的判定口径。
+    "临期"统一按 ≤30 天判定（见 app/domain/expiry.py）。
     """
 
     __tablename__ = "qualifications"
@@ -77,7 +77,7 @@ class Qualification(Base, TimestampMixin):
 
     # AI 分析结论：注意 AI 分析结果只作辅助参考，不替代人工审核
     ai_analysis: Mapped[str] = mapped_column(Text, default="")
-    # 专家分析：原系统里这个功能是空壳（有列无实现），这里补齐
+    # 专家复核：早期这个字段只有列、没有实现，这里补齐
     expert_analysis: Mapped[str] = mapped_column(Text, default="")
     expert_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
 
@@ -85,7 +85,7 @@ class Qualification(Base, TimestampMixin):
 class MerchantCredential(Base, TimestampMixin):
     """商家凭证：营业执照、经营许可证等。
 
-    原系统里商家**只能新增、不能改不能删**（删除是隐藏接口），
+    有的实现里商家**只能新增、不能改不能删**（删除藏在隐藏接口里），
     这里做成正常的增删改查，带审计。
     """
 
@@ -186,7 +186,7 @@ class SalesRelation(Base, TimestampMixin):
     """销售关联：SKU × 医院，基于供应关联定价。
 
     注意 spd_org_id 字段——这是**交易主体**。
-    原系统 Q2 的问题就是发货时可能自动换成别的 SPD，
+    Q2 要防的就是发货时可能被自动换成别的 SPD，
     导致实际供货方和合同上的交易主体不一致。
     这里把交易主体显式锁定在关系上，不可自动变更。
 

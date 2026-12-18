@@ -1,7 +1,7 @@
 """
 组织与用户模型。
 
-对应原系统的四类角色：厂商、SPD、医院、商家。
+对应业务中的四类角色：厂商、SPD、医院、商家。
 这里把它们统一成"组织（Organization）"加"用户（User）"两层，
 而不是四张用户表——这样权限和归属逻辑只有一套。
 """
@@ -26,7 +26,7 @@ class OrgType(str, Enum):
 class Organization(Base, TimestampMixin):
     """组织。
 
-    原系统有 vendor_users / hospital_users / region_admins / merchant 四张表，
+    按角色分成 vendor_users / hospital_users / region_admins / merchant 四张表是常见做法，
     字段各不相同。这里抽象成一张表 + org_type 区分，逻辑统一。
     """
 
@@ -44,7 +44,7 @@ class Organization(Base, TimestampMixin):
 class User(Base, TimestampMixin):
     """用户。
 
-    注意 password_hash 字段——原系统的商家密码是**明文存储、明文比对**，
+    注意 password_hash 字段——有的旧系统把商家密码**明文存储、明文比对**，
     这里只存哈希值，登录时比对哈希。任何人拿到数据库也看不到原始密码。
     """
 

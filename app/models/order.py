@@ -1,11 +1,11 @@
 """
 订单模型 —— 履约轴与资金轴分离。
 
-这是与原系统最核心的差异，请注意这两组字段：
+这是本设计最核心的取舍，请注意这两组字段：
     fulfillment_status  履约状态（货走到哪了）
     payment_status      资金状态（钱走到哪了）
 
-原系统只有收款状态跟着发货走（发完货 = 已收款）。
+常见实现只有收款状态跟着发货走（发完货 = 已收款）。
 这里两条轴完全独立，各自有独立的流转规则（见 app/domain/order_fsm.py）。
 """
 
@@ -84,7 +84,7 @@ class SalesOrder(Base, TimestampMixin):
     """销售订单：医院向 SPD 采购（"出"）。
 
     字段 spd_org_id 是**交易主体**，下单时锁定，之后不可自动变更。
-    这是针对原系统 Q2 缺陷的设计：原系统会按"谁库存多"自动改供货方。
+    这是针对 Q2 的设计：不允许按"谁库存多"自动改供货方。
     """
 
     __tablename__ = "sales_orders"
@@ -116,7 +116,7 @@ class SalesOrderLine(Base):
 
     注意 quantity 和 shipped_quantity 两个字段：
     库存占用的计算公式是 quantity - shipped_quantity。
-    原系统的 bug 就是只用了 quantity，漏减 shipped_quantity。
+    常见的 bug 就是只用了 quantity，漏减 shipped_quantity。
     """
 
     __tablename__ = "sales_order_lines"

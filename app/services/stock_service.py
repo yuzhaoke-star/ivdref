@@ -111,7 +111,7 @@ def get_sku_snapshot(db: Session, sku_id: int) -> StockSnapshot:
 
     注意：公式仍然只有 stock_engine.snapshot 一个，只是喂给它的流水范围不同。
     **这正是"单一事实来源"的好处**——同一套公式，换个取数范围就能回答新问题，
-    而不需要再写一套新算法（这正是原系统出 bug 的方式）。
+    而不需要再写一套新算法（库存算错往往就是这么来的）。
     """
     entries = _load_ledger_entries_all_warehouses(db, sku_id)
     reservations = _load_reservations(db, sku_id)

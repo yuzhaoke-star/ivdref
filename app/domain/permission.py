@@ -3,7 +3,7 @@
 
 为什么需要这个模块？
 --------------------
-被分析的原系统权限散落在前端 JS 的各种 isReadOnly / canXxx 变量里，
+不少项目把权限判断散落在前端 JS 的各种 isReadOnly / canXxx 变量里，
 后端接口只做部分校验。带来的问题是：前端能藏按钮，但拦不住直接调接口的人。
 
 本模块的做法：权限是**数据**（一张矩阵表），不是散落的 if-else。
@@ -124,7 +124,7 @@ PERMISSIONS: dict[Role, dict[Resource, set[Action]]] = {
         Resource.SALES_RELATION: {Action.READ},
         Resource.SALES_ORDER: {Action.READ, Action.PLACE_ORDER, Action.DELETE},
         Resource.FINANCE: {Action.READ},
-        # 医院自己发起归属申请（原系统是人工改库，这里给医院正式入口）
+        # 医院自己发起归属申请（不再靠人工改库，给医院一个正式入口）
         Resource.BINDING: {Action.READ, Action.CREATE},
         # 医院可以提缺货需求——这是 Q6 缺陷的修复入口
         Resource.REQUISITION: {Action.READ, Action.CREATE},

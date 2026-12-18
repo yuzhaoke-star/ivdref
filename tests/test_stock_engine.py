@@ -1,10 +1,10 @@
 """
 库存口径引擎测试 —— 核心是复现并证明修好了 Q3 缺陷。
 
-Q3 的真实场景（来自原系统数据库实测）：
+Q3 的典型场景：
     累计入库 6 / 销售订单 4 / 已发货 2 / 累计出库 2
     正确结果：存量 4，待发占用 2，可用 2
-    原系统错误结果：待出库算成 4，可用显示 0
+    错误算法的结果：待出库算成 4，可用显示 0
 
 这个测试就是用来证明"我们的设计不会犯这个错"的。
 """
@@ -57,16 +57,16 @@ class TestQ3Regression:
         assert on_hand_from_ledger(q3_ledger, 1001) == Decimal("4")
 
     def test_reserved_subtracts_shipped(self, q3_reservations):
-        """待出库 = 订单 4 - 已发 2 = 2。这就是原系统漏掉的减法。"""
+        """待出库 = 订单 4 - 已发 2 = 2。这就是容易漏掉的那个减法。"""
         assert reserved_from_orders(q3_reservations, 1001) == Decimal("2")
 
     def test_available_is_two_not_zero(self, q3_ledger, q3_reservations):
-        """可用库存应为 2，而不是原系统的 0。"""
+        """可用库存应为 2，而不是按错误口径算出的 0。"""
         result = snapshot(q3_ledger, q3_reservations, 1001)
         assert result.available == Decimal("2"), "部分发货后可用库存应为 2，而不是 0"
 
     def test_can_still_sell_two(self, q3_ledger, q3_reservations):
-        """实际还能卖 2 件——原系统会误判为缺货。"""
+        """实际还能卖 2 件——按错误口径会误判为缺货。"""
         assert can_fulfill(q3_ledger, q3_reservations, 1001, Decimal("2")) is True
 
     def test_cannot_sell_three(self, q3_ledger, q3_reservations):
